@@ -845,7 +845,35 @@ function initReflect(){
     beep(1);
   };
 }
+function lkmToast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:88vw;background:#2b2a4c;color:#fff;font:600 17px Fredoka,sans-serif;padding:12px 18px;border-radius:18px;z-index:60;box-shadow:0 8px 20px #0005;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+/* HP: buat PDF berisi 3 gambar LKM (tanpa pustaka), lalu unduh/buka */
+function lkmPdf(){
+  const imgs=$$('#lkm-print img'),enc=new TextEncoder(),chunks=[],offs=[];let len=0;
+  const push=u=>{chunks.push(u);len+=u.length},str=t=>push(enc.encode(t));
+  const obj=(n,fn)=>{offs[n]=len;str(n+' 0 obj\n');fn();str('\nendobj\n')};
+  const W=595.28,H=841.89,N=2+imgs.length*3;
+  str('%PDF-1.4\n');
+  obj(1,()=>str('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>str('<< /Type /Pages /Kids ['+imgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] /Count '+imgs.length+' >>'));
+  imgs.forEach((im,i)=>{
+    const b64=im.src.split(',')[1],bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+    const iw=im.naturalWidth,ih=im.naturalHeight,sc=Math.min(W/iw,H/ih),dw=iw*sc,dh=ih*sc,x=(W-dw)/2,y=(H-dh)/2;
+    const pg=3+i*3,ct=pg+1,ix=pg+2,cs='q '+dw.toFixed(2)+' 0 0 '+dh.toFixed(2)+' '+x.toFixed(2)+' '+y.toFixed(2)+' cm /Im0 Do Q';
+    obj(pg,()=>str('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 '+ix+' 0 R >> >> /Contents '+ct+' 0 R >>'));
+    obj(ct,()=>str('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'));
+    obj(ix,()=>{str('<< /Type /XObject /Subtype /Image /Width '+iw+' /Height '+ih+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');push(bytes);str('\nendstream')});
+  });
+  const xr=len;str('xref\n0 '+(N+1)+'\n0000000000 65535 f \n');
+  for(let n=1;n<=N;n++)str(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+  str('trailer\n<< /Size '+(N+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  const url=URL.createObjectURL(new Blob(chunks,{type:'application/pdf'}));
+  const a=document.createElement('a');a.href=url;a.download='LKM Mengelompokkan Benda.pdf';a.target='_blank';document.body.appendChild(a);a.click();a.remove();
+  lkmToast('PDF LKM siap! Buka file PDF-nya, lalu cetak atau bagikan.');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
 function printLKM(){
+  if(matchMedia('(pointer:coarse)').matches||innerWidth<700){lkmPdf();return}
   const imgs=$$('#lkm-print img');
   Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{
     document.body.classList.add('print-lkm');
