@@ -189,6 +189,28 @@ table.recap tr:nth-child(even) td{background:#f7f9ff}
  .gb.on{box-shadow:0 2px 0 #0003}
 }
 .m-only{display:none}@media(max-width:700px){.m-only{display:inline}}
+/* ===== Penyesuaian layar HP ===== */
+@media(max-width:700px){
+ body{font-size:18px}
+ header{flex-wrap:wrap;gap:6px 10px;padding:8px 12px 4px}
+ header b{font-size:19px;margin-right:auto}
+ header .iconbtn{width:40px;height:40px;font-size:20px}
+ #dots{order:3;flex:1 1 100%;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #dots::-webkit-scrollbar{display:none}
+ #dots button{flex:0 0 auto;width:32px;height:32px;font-size:14px}
+ main{padding:12px 12px 96px}
+ .card{padding:14px;border-radius:22px}
+ .big{font-size:19px}
+ h2{font-size:24px}
+ h3{font-size:20px}
+ .guide{flex-direction:column;text-align:center;gap:6px;padding:12px}
+ .guide .av{font-size:50px}
+ .btn{font-size:20px;padding:12px 24px}
+ .nav .btn{padding:8px 18px;font-size:17px}
+ .msg{font-size:18px}
+ .opt{font-size:20px;padding:12px}
+}
+@media(max-height:520px){header{position:relative}}
 #lkm-print{display:none}
 @media print{
   body{background:#fff!important;color:#000!important;font-size:15px}
@@ -993,6 +1015,7 @@ function show(n){
   cur=Math.max(0,Math.min(order.length-1,n));seen.add(cur);
   $('#app').innerHTML=`<section class="show">${pages[order[cur]]()}</section>`;
   $$('#dots button').forEach((b,i)=>{b.className=i===cur?'on':seen.has(i)?'done':''});
+  {const on=$('#dots .on');if(on)dots.scrollTo({left:on.offsetLeft-dots.clientWidth/2+on.offsetWidth/2,behavior:'smooth'})}
   $('#prev').style.visibility=cur?'visible':'hidden';
   $('#next').style.visibility=cur<order.length-1?'visible':'hidden';
   $$('.logo').forEach(i=>{const f=()=>{const s=document.createElement('span');s.className='logo-fb';s.textContent=i.dataset.fb;i.replaceWith(s)};i.onerror=f;if(i.complete&&!i.naturalWidth)f()});
